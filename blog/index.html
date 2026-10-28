@@ -24,6 +24,11 @@
   <p class="meta">Code-defined assemblies, simulation sweeps, and what the checks caught.</p>
   <ul class="postlist">
     <li>
+      <span class="date">2026-10-27</span>
+      <a class="title" href="/blog/rv-reducer/">An RV reducer from a fatigue paper, built two ways</a>
+      <p>We rebuilt the crankshaft fatigue model from a 2022 RV-reducer paper. It reproduces the paper's lives to within 12% in the damage measure, but can't see the benefit of shot peening. From it we designed two reducers: a steel one at the paper's 800 N·m scale with only catalogue bearings, and a 3D-printable 81:1 one with only ball bearings and steel dowel pins. Printing the pin ring too would cost about 16 points of efficiency. Nothing has been built.</p>
+    </li>
+    <li>
       <span class="date">2026-10-15</span>
       <a class="title" href="/blog/featuretree-benchcad/">featuretree on the BenchCAD 2.0 parts</a>
       <p>BenchCAD 2.0 scores models that write CAD from drawings, renders and parts. featuretree does none of those tasks, so we gave it the 522 distinct parts in BenchCAD's public set and scored the rebuilt trees with BenchCAD's own scorer. The median is 0.991. The 270 trees featuretree marks VERIFIED have a median of 1.000, and 39 of the 40 parts under 0.25 are marked PARTIAL or got no tree. The scorer also found eight VERIFIED trees with the wrong number of through-holes.</p>

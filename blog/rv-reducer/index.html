@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>An RV reducer from a fatigue paper, built two ways — PUNKFAB log</title>
+<meta name="description" content="We took the RV reducer in a 2022 paper on crankshaft contact fatigue, rebuilt the paper's fatigue model, and designed two buildable versions from it: a steel one at the paper's 800 N·m scale with catalogue bearings, and a 3D-printable 81:1 one that needs only ball bearings and steel dowel pins. Plus what printing the pin ring would cost in efficiency." />
+<link rel="canonical" href="https://punkfab.com/blog/rv-reducer/" />
+<meta property="og:url" content="https://punkfab.com/blog/rv-reducer/" />
+<meta property="og:title" content="An RV reducer from a fatigue paper, built two ways" />
+<meta property="og:description" content="The RV reducer from a crankshaft-fatigue paper, its fatigue model rebuilt, and two designs from it: steel with catalogue bearings, and 3D-printable with ball bearings and dowel pins. Plus what printing the pin ring would cost in efficiency." />
+<meta property="og:type" content="article" />
+<meta property="og:image" content="https://punkfab.com/blog/rv-reducer/exploded.jpg" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/blog/blog.css" />
+<style>.post video{display:block; width:100%; height:auto; margin:8px 0; border:1px solid var(--line); border-radius:3px; background:#eee}</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/">PUNK<b>FAB</b></a>
+  <div class="nav-links"><a href="/blog/">log</a><a href="/#contact">start a project →</a></div>
+</nav>
+<main>
+  <p class="eyebrow">design study · actuators</p>
+  <h1>An RV reducer from a fatigue paper, built two ways</h1>
+  <p class="meta">2026-10-27 · Dan Newcome</p>
+  <article class="post">
+<p><strong>The starting point was a paper:</strong> Li, Shao, Tang, Ding and Zhou, <a href="https://doi.org/10.3390/ma15217850">“An Investigation of the Contact Fatigue Characteristics of an RV Reducer Crankshaft”</a>, <em>Materials</em> 15 (2022) 7850. RV reducers sit in the joints of most industrial robot arms. The paper studies the part that wears out first: the crankshaft's eccentric, where needle rollers run directly on the steel. It shows how case hardening and shot peening, both manufacturing choices, set that part's service life.</p>
+<p><strong>We rebuilt the paper's fatigue model, then designed two reducers from it.</strong> One is a steel reducer at the paper's scale, with nothing but catalogue bearings. The other is a 3D-printable 81:1 version that needs only ball bearings and steel dowel pins. Nothing here has been built.</p>
+<video controls muted loop playsinline preload="metadata" poster="assembly-poster.jpg"><source src="assembly.mp4" type="video/mp4"></video>
+<p><em>The printable version: 70 parts slide together in assembly order, then the reducer runs with the housing turned to glass. Rendered from the CAD with the reducer's exact kinematics.</em></p>
+
+<h2>01 / How an RV reducer works</h2>
+<p>Two stages:</p>
+<ul>
+<li><strong>A planetary stage.</strong> A sun gear on the motor drives three planet gears. Each planet sits on the end of a crankshaft. There is no ring gear.</li>
+<li><strong>A cycloid stage.</strong> Each crankshaft carries two eccentrics, 180° apart. They drive two cycloid discs that roll around a ring of pins in the housing. The crankshafts ride in a carrier, and the carrier is the output.</li>
+</ul>
+<p>The ratio is 1 + (planet teeth ÷ sun teeth) × pins. The cycloid does most of the reduction, the load is shared between two discs and three crankshafts, and the output bearing is big. That's why it's stiff and compact, and why the crankshaft eccentrics carry so much.</p>
+<p>The paper's reducer has 40 pins on an 82 mm radius, 39-lobe discs, 1.5 mm eccentricity and three crankshafts. It's rated 800 N·m, with the crankshafts at 585 rpm (14.6 rpm out). The paper's Table 1 labels the tooth counts the other way round. But its own coefficient, e·z/R = 0.7317, only works with 40 pins, and a cycloid needs one lobe fewer than its pins.</p>
+
+<h2>02 / The paper's fatigue model, rebuilt</h2>
+<p><strong>The chain is the paper's:</strong></p>
+<ul>
+<li>hardness against depth for the carburized case</li>
+<li>strength from hardness</li>
+<li>residual stress, in four states: as-carburized, none, tensile, and shot-peened</li>
+<li>a search over every plane through each point under the moving rollers for the most damaging one</li>
+<li>life from the modified Fatemi–Socie criterion</li>
+</ul>
+<p><strong>We replaced their 3-D elasto-plastic finite-element model with the textbook closed-form contact solution.</strong> It reproduces the standard values exactly. The paper shows the material stays elastic at the rated torque, so this should be close.</p>
+<p><img loading="lazy" src="fatigue.jpg" alt="Three plots: hardness against depth for a 1.0 mm case; the four residual stress profiles against depth; crack-initiation life against depth for each, with the paper's minimum values marked"></p>
+<p><strong>It reproduces the order of magnitude, and misses one thing.</strong></p>
+<ul>
+<li><strong>Life:</strong> 1.9e7 cycles at 1.56 GPa, against the paper's 6.8e7 to 9.1e7. Life goes as the damage parameter to the power 11.5, so that gap is a 12% difference in damage.</li>
+<li><strong>Crack depth:</strong> 45 µm, against the paper's 50 to 100 µm.</li>
+<li><strong>Friction and tensile residual stress</strong> both hurt, as they should.</li>
+<li><strong>Compressive residual stress does nothing in our version.</strong> In a 2-D elastic field, the most damaging plane faces into the depth, and the residual stresses never reach it. The paper's finite-element model shows tensile stress at depth that an elastic contact can't produce, and its benefit from shot peening comes through that.</li>
+</ul>
+<p><strong>So the design work uses the model for loads, geometry and hardness, and the paper's own ratios for residual stress:</strong> shot peening 3.0× and carburized 1.33×, relative to none. Calibrated once to the paper, the crankshaft lasts about 2,600 h at 800 N·m, against the paper's 2,150 h bench test (so the agreement is partly built in).</p>
+<p>Two findings matter for design:</p>
+<ul>
+<li><strong>Life goes roughly as torque to the −4.6,</strong> so halving the torque gives about 25× the life.</li>
+<li><strong>Surface hardness matters and case depth doesn't.</strong> Going from 620 to 700 HV takes the life from 1,100 h to 4,200 h. Case depth from 0.6 to 1.4 mm changes nothing, because cracks start 45 µm down, inside any case. So spend on surface hardness and peening, not deeper carburizing.</li>
+</ul>
+
+<h2>03 / What the CAD checks forced</h2>
+<p>The assemblies are generated from the same numbers as the sizing. Every pair of mating parts is checked for overlap, and every solid is checked to be watertight and one piece. The checks forced these decisions:</p>
+<ul>
+<li><strong>The second disc is the first one flipped over.</strong> With 39 lobes and three crankshafts, no rotation of disc 1 can serve as disc 2: the 120° hole pattern is never a whole number of lobes plus a half. Flipped over, it works, if one crankshaft sits square to the profile's axis of symmetry. So the crankshafts sit at 90°, 210° and 330°, and both discs are one part number. A check over three input turns keeps every disc 16 to 30 µm off every pin.</li>
+<li><strong>The disc profile needs a small offset.</strong> With none, the discs touch the pins. The steel version uses 30 µm, the printed one 0.1 mm.</li>
+<li><strong>The sun needs backlash.</strong> At the standard centre distance, standard gears have none.</li>
+<li><strong>The paper's needles need 49 µm of bearing clearance in our load model</strong> to reproduce its 1.56 GPa contact pressure. That's more than the 10 to 30 µm usual for needle bearings, so either their roller-load model differs from ours or that bearing is loose.</li>
+</ul>
+
+<h2>04 / No custom bearings: the steel version</h2>
+<p><strong>The paper's design has no rings on its crank bearing.</strong> Loose needles run on the eccentric and in the disc bore, so both must be hardened and ground to bearing quality. We wanted every rolling part to come from a catalogue.</p>
+<p><strong>The first answer was a needle bearing with both rings</strong> (NA4906). It works, but it shrinks the eccentric to fit the inner ring.</p>
+<p><strong>The better answer reverses the paper's arrangement.</strong> An RNA4906 has an outer ring and needles but no inner ring. Its outer ring presses into a plain bore in the disc, and its needles run on the crankshaft's hardened Ø35 mm eccentric. That gives:</p>
+<ul>
+<li>a disc that needs no hardening</li>
+<li>a crankshaft that gets exactly the carburizing the paper studies. Its 670 HV is about 59 HRC, above the 58 HRC catalogues ask of a shaft raceway.</li>
+<li>a larger eccentric than the bearing with an inner ring allows</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>Part</th><th>Size, mm</th><th>Rating</th></tr></thead>
+<tbody>
+<tr><td>Eccentrics ×6</td><td>RNA4906 needle bearing, no inner ring</td><td>35 × 47 × 17</td><td>Cr 25.5 kN</td></tr>
+<tr><td>Crank journals ×6</td><td>32005 X tapered roller</td><td>25 × 47 × 15</td><td>Cr 33 kN</td></tr>
+<tr><td>Main ×2</td><td>61830 deep-groove ball</td><td>150 × 190 × 20</td><td>Cr 48.8 kN</td></tr>
+<tr><td>Input ×2</td><td>6004 deep-groove ball</td><td>20 × 42 × 12</td><td>Cr 9.4 kN</td></tr>
+<tr><td>Pin ring ×40</td><td>DIN 6325 hardened dowel</td><td>Ø8 × 40</td><td>—</td></tr>
+</tbody></table></div>
+<p><strong>The results:</strong></p>
+<ul>
+<li><strong>Size:</strong> Ø208 × 223 mm.</li>
+<li><strong>Eccentric bearing:</strong> L10 10,100 h at 800 N·m, with a static margin of 3.5 at twice the rated torque.</li>
+<li><strong>The paper's integral bearing</strong> gave 2,600 h. L10 (90% survival) and crack initiation measure different things, but both put the bought bearing well ahead.</li>
+<li><strong>The paper's fatigue model on the same eccentric</strong> gives 1.2 GPa and about 67,000 h to crack initiation. That uses the RNA4906's needle count and size, which we had to assume.</li>
+</ul>
+<p>The weak spot is the main bearings. Two deep-groove ball bearings have less moment stiffness than the integral angular-contact bearings in a real RV.</p>
+<p><img loading="lazy" src="render-steel.jpg" alt="Half-section render of the steel version: motor at left, the planetary stage, and the crankshaft cut through, showing needle rollers on the eccentrics inside both cycloid discs, the tapered roller journal bearings and the pins in the housing"></p>
+
+<h2>05 / The printable version</h2>
+<p><strong>The same architecture, small enough to print:</strong> 30 pins on a 45 mm radius, 29 lobes, 1 mm eccentricity, and a 12/32-tooth planetary stage, giving 81:1. It's Ø100 mm and 106 mm long with a NEMA 17 stepper.</p>
+<p><strong>Bought parts:</strong></p>
+<ul>
+<li>6802-2RS ball bearings, ×12 (two per eccentric)</li>
+<li>6800-2RS, ×6 (crank journals)</li>
+<li>6814-2RS, ×2 (main bearings)</li>
+<li>DIN 6325 hardened dowels Ø5 × 24, ×30 (the pin ring)</li>
+<li>DIN 6325 hardened dowels Ø5 × 45, ×6 (carrier pillars and crankshaft cores)</li>
+</ul>
+<p><strong>Everything else is printed.</strong> The crankshafts print in two pieces, joined by a hex and a steel core dowel, so the bearings can slide on.</p>
+<p><img loading="lazy" src="exploded.jpg" alt="Exploded view of the printable reducer with 19 numbered groups from the NEMA 17 motor to the output carrier plate, and a parts list marking each as bought or printed"></p>
+<p><strong>A printed reducer's design question is which printed feature gives out first.</strong> In PETG, with assumed allowables:</p>
+<ul>
+<li><strong>Where the steel pins press on the printed disc lobes:</strong> 10.9 N·m. This is the limit.</li>
+<li><strong>The sun's tooth roots:</strong> 32 N·m.</li>
+<li><strong>The crankshaft's hex joint:</strong> far beyond either.</li>
+<li><strong>The ball bearings</strong> barely notice the load.</li>
+</ul>
+<p>A NEMA 17 could push about 24 N·m through 81:1. So either current-limit the motor for continuous duty, or use thicker discs or a stiffer filament.</p>
+<p><img loading="lazy" src="render-printed.jpg" alt="Half-section render of the printable version: printed parts in orange, blue and white; steel dowel pins, pillars and the crankshaft core in grey; ball bearings in the discs and carrier plates"></p>
+
+<h2>06 / Should the pin ring be printed too?</h2>
+<p><strong>Printing the pin ring as teeth on the housing is much easier:</strong> 30 fewer parts, and no press-fitting. Here's what it would cost. The efficiencies come from our cycloid friction model. Its absolute values are uncalibrated estimates, but the ranking follows from well-established friction ratios. Because the RV takes its output through the crankshaft bearings, the ring contact is the only big variable.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Pin ring</th><th>What the lobe does</th><th>Reducer efficiency</th><th>Back-driving</th></tr></thead>
+<tbody>
+<tr><td>Printed teeth</td><td>slides on plastic</td><td>0.69</td><td>0.56</td></tr>
+<tr><td>Steel dowels, fixed, dry</td><td>slides on steel</td><td>0.77</td><td>0.70</td></tr>
+<tr><td>Steel dowels, fixed, greased</td><td>slides on greased steel</td><td>0.80</td><td>0.74</td></tr>
+<tr><td>Steel dowels, floating</td><td>rolls; the pin slides in its groove</td><td>0.85</td><td>0.83</td></tr>
+<tr><td>Needle-bearing rollers</td><td>rolls throughout</td><td>0.88</td><td>0.86</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Efficiency:</strong> printed teeth cost about 16 points against floating steel pins. At the motor's torque that's 22.5 N·m out instead of 27.6.</li>
+<li><strong>Back-driving</strong> falls from 0.83 to 0.56. That matters for anything force-controlled, or for a joint that should yield when pushed.</li>
+<li><strong>Wear:</strong> the lobe slides on plastic everywhere, so the teeth wear, heat up, and lose their shape. Layer lines on the teeth add ripple and backlash, and plastic teeth add compliance where the steel pins are rigid.</li>
+<li><strong>One point in printing's favour:</strong> a plastic tooth is as soft as the lobe, so the contact spreads out. Contact pressure drops by 29%, which roughly doubles the torque the lobes can carry, and that's the limit in the current design.</li>
+</ul>
+<p><strong>Our recommendation is floating steel pins.</strong> The 30 dowels cost a few dollars, and the grooves now have 0.08 mm of running clearance so the pins can roll, as they do in a real RV. Printed teeth are fine for a demo or a first fit check, where efficiency and life don't matter.</p>
+
+<h2>Alternatives we set aside</h2>
+<ul>
+<li><strong>The paper's loose needles on hard surfaces:</strong> compact, but both the eccentric and the disc bore need bearing-quality hardening and grinding.</li>
+<li><strong>The NA4906 with an inner ring:</strong> no hardening anywhere, but a smaller eccentric. The RNA4906 keeps the size and hardens only the part the paper studies.</li>
+<li><strong>An HK3520 drawn-cup needle bearing:</strong> lighter, but 20 mm wide, and it needs a rigid steel bore to hold its shape.</li>
+<li><strong>Angular-contact main bearings:</strong> better moment stiffness, but the matching 718-series parts are super-precision and expensive. Deep-groove 618s are what you can buy anywhere.</li>
+<li><strong>Industrial bus voltage.</strong> At 48 V the 800 N·m version's motor needs 139 A peak. Industrial RV joints run at 200 to 400 V, where it would be about 22 A.</li>
+</ul>
+
+<h2>What isn't done</h2>
+<p><strong>None of this has been built or measured.</strong></p>
+<ul>
+<li>The fatigue model is elastic and 2-D, so it can't see the residual-stress effects the paper finds.</li>
+<li>Some bearing ratings come from distributor listings, not manufacturer datasheets, and the RNA4906's needle count and size are assumed.</li>
+<li>The efficiency model has never been checked on a torque meter.</li>
+<li>The printed allowables are assumed for PETG.</li>
+<li>Bearings in the CAD are plain rings, and there are no fasteners or seals.</li>
+<li>The MuJoCo model and the animation show the kinematics, not the dynamics.</li>
+</ul>
+
+<h2>Who did what</h2>
+<p>We brought the paper and set the direction. We asked for no custom bearings, came up with reversing the needle bearing so its needles run on the hardened eccentric, asked for the printable version, and asked the pin-ring question.</p>
+<p>Claude rebuilt the fatigue model, did the sizing, generated both assemblies and their checks, made the renders, the exploded drawing and the animation, and ran the efficiency comparison. Along the way it found:</p>
+<ul>
+<li>the paper's swapped tooth-count labels</li>
+<li>the flipped-disc constraint</li>
+<li>the place where its own fatigue model diverges from the paper</li>
+<li>a 37 MB STEP file too slow for CAD viewers, now 14 MB and loading in under 2 s</li>
+</ul>
+<p>Everything is open in <a href="https://github.com/punkfab/robot-actuators">punkfab/robot-actuators</a>, under <code>rv/</code>, including the print-ready STLs. Have a drive or mechanism that should be sized, checked and drawn before anything is ordered? <a href="/#contact">Start a project →</a></p>
+  </article>
+</main>
+<footer>
+  <span>PUNK<b style="color:var(--magenta)">FAB</b> · manufacturing for design</span>
+  <span>define · sweep · verify · build</span>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bde318623baa45a8a08f1a8425893852"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
